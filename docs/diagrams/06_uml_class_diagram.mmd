@@ -1,0 +1,103 @@
+classDiagram
+    class User {
+        +int id
+        +string email
+        +string password_hash
+        +string name
+        +string role
+        +boolean is_approved
+        +string status
+        +datetime created_at
+        +check_password(password)
+    }
+    class Preference {
+        +int id
+        +int user_id
+        +string theme
+        +string timezone
+        +float daily_goal_hours
+        +float weekly_goal_hours
+        +float monthly_goal_hours
+        +boolean email_deadline_reminders
+        +int reminder_lead_hours
+    }
+    class StudyPlan {
+        +int id
+        +int user_id
+        +string title
+        +string description
+        +string start_date
+        +string end_date
+        +string color
+    }
+    class Task {
+        +int id
+        +int user_id
+        +int plan_id
+        +string title
+        +string subject
+        +string priority
+        +string due_date
+        +boolean completed
+        +datetime email_reminder_24h_sent_at
+        +datetime email_reminder_12h_sent_at
+        +datetime in_app_reminder_24h_created_at
+    }
+    class Subject {
+        +int id
+        +int user_id
+        +string name
+        +string color
+        +string icon
+    }
+    class StudyLog {
+        +int id
+        +int user_id
+        +string subject
+        +float hours
+        +string date
+    }
+    class Note {
+        +int id
+        +int user_id
+        +string title
+        +string content
+        +string subject
+        +datetime created_at
+        +datetime updated_at
+    }
+    class Notification {
+        +int id
+        +int user_id
+        +string title
+        +string message
+        +string kind
+        +boolean read
+        +datetime created_at
+    }
+    class FlaskLoginManager {
+        +load_user(user_id)
+        +create_session(user)
+    }
+    class AnalyticsService {
+        +aggregate_with_pandas(logs)
+        +generate_matplotlib_chart(data)
+    }
+    class ReminderService {
+        +send_deadline_reminders_for_user(user)
+        +send_gmail_email(recipient, subject, body)
+    }
+
+    User "1" --> "1" Preference : configures
+    User "1" --> "many" StudyPlan : creates
+    User "1" --> "many" Task : owns
+    StudyPlan "1" --> "many" Task : contains
+    User "1" --> "many" Subject : creates
+    User "1" --> "many" StudyLog : records
+    User "1" --> "many" Note : writes
+    User "1" --> "many" Notification : receives
+    FlaskLoginManager ..> User : authenticates
+    AnalyticsService ..> StudyLog : reads
+    ReminderService ..> Task : evaluates
+    ReminderService ..> Notification : creates
+    ReminderService ..> Preference : reads

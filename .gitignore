@@ -1,0 +1,17 @@
+/instance/
+.venv/
+__pycache__/
+frontend/node_modules/
+frontend/dist/
+.viva-check/
+.env
+.env.*
+!.env.example
+*.db
+*.db-*
+*.sqlite*
+*.backup
+*.pem
+*.key
+*.log
+docs/StudyBuddy_Viva.*

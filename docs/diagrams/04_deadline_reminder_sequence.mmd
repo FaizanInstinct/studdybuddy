@@ -1,0 +1,37 @@
+sequenceDiagram
+    actor Student
+    participant Scheduler as Host Scheduler
+    participant Flask as Flask Reminder API
+    participant DB as SQLite Database
+    participant Gmail as Gmail SMTP
+    participant Inbox as Student Email Inbox
+
+    Scheduler->>Flask: POST /api/reminders/send
+    Flask->>DB: Query incomplete tasks
+    DB-->>Flask: Pending tasks and reminder timestamps
+    Flask->>Flask: Compare due date with current time
+
+    alt Approximately 24 hours remain
+        Flask->>DB: Create 24-hour in-app notification
+        Flask->>Gmail: Send task-detail 24-hour email
+        Gmail-->>Flask: Email accepted or provider error
+        alt Email accepted
+            Flask->>DB: Save email_reminder_24h_sent_at
+            Gmail-->>Inbox: Deliver 24-hour reminder
+        else Email unavailable
+            Flask->>DB: Keep in-app notification as fallback
+        end
+    end
+
+    alt Approximately 12 hours remain
+        Flask->>Gmail: Send task-detail urgent 12-hour email
+        Gmail-->>Flask: Email accepted or provider error
+        alt Email accepted
+            Flask->>DB: Save email_reminder_12h_sent_at
+            Gmail-->>Inbox: Deliver urgent 12-hour reminder
+        else Email unavailable
+            Flask-->>Scheduler: Return fallback status
+        end
+    end
+
+    Flask-->>Scheduler: Return eligible, sent, fallback, and skipped counts

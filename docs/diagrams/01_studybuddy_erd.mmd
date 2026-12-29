@@ -1,0 +1,86 @@
+erDiagram
+    USER ||--|| PREFERENCE : has
+    USER ||--o{ STUDY_PLAN : creates
+    USER ||--o{ TASK : owns
+    STUDY_PLAN ||--o{ TASK : contains
+    USER ||--o{ SUBJECT : creates
+    USER ||--o{ STUDY_LOG : records
+    USER ||--o{ NOTE : writes
+    USER ||--o{ NOTIFICATION : receives
+
+    USER {
+        int id PK
+        string email UK
+        string password_hash
+        string name
+        string role
+        boolean is_approved
+        string status
+        datetime created_at
+    }
+    PREFERENCE {
+        int id PK
+        int user_id FK
+        string theme
+        string timezone
+        float daily_goal_hours
+        float weekly_goal_hours
+        float monthly_goal_hours
+        boolean email_deadline_reminders
+        int reminder_lead_hours
+    }
+    STUDY_PLAN {
+        int id PK
+        int user_id FK
+        string title
+        string description
+        string start_date
+        string end_date
+        string color
+        datetime created_at
+    }
+    TASK {
+        int id PK
+        int user_id FK
+        int plan_id FK
+        string title
+        string subject
+        string priority
+        string due_date
+        boolean completed
+        datetime email_reminder_24h_sent_at
+        datetime email_reminder_12h_sent_at
+        datetime in_app_reminder_24h_created_at
+    }
+    SUBJECT {
+        int id PK
+        int user_id FK
+        string name
+        string color
+        string icon
+    }
+    STUDY_LOG {
+        int id PK
+        int user_id FK
+        string subject
+        float hours
+        string date
+    }
+    NOTE {
+        int id PK
+        int user_id FK
+        string title
+        string content
+        string subject
+        datetime created_at
+        datetime updated_at
+    }
+    NOTIFICATION {
+        int id PK
+        int user_id FK
+        string title
+        string message
+        string kind
+        boolean read
+        datetime created_at
+    }

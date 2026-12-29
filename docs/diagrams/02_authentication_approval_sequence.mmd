@@ -1,0 +1,40 @@
+sequenceDiagram
+    actor Student
+    actor Admin
+    participant React as React Client
+    participant Flask as Flask API
+    participant Login as Flask Login
+    participant DB as SQLite Database
+
+    Student->>React: Submit registration form
+    React->>Flask: POST /api/auth/register
+    Flask->>Flask: Validate input and hash password
+    Flask->>DB: INSERT user with is_approved false
+    DB-->>Flask: User saved
+    Flask-->>React: Registration successful, approval pending
+
+    Student->>React: Submit login form
+    React->>Flask: POST /api/auth/login
+    Flask->>DB: Find user by email
+    DB-->>Flask: User record
+    Flask->>Flask: Verify password and approval status
+    alt Account is pending or suspended
+        Flask-->>React: Reject login with account status message
+    else Account is approved and active
+        Flask->>Login: Create authenticated session
+        Login-->>Flask: Session cookie
+        Flask-->>React: Return authenticated user profile
+    end
+
+    Admin->>React: Open Administration page
+    React->>Flask: GET /api/admin/users
+    Flask->>Login: Verify admin session
+    Login-->>Flask: Admin identity
+    Flask->>DB: Query pending and active users
+    DB-->>Flask: User list
+    Flask-->>React: Return administration data
+    Admin->>React: Approve, suspend, or change user role
+    React->>Flask: PATCH /api/admin/users/id
+    Flask->>DB: Update approval, status, or role
+    DB-->>Flask: Update confirmed
+    Flask-->>React: Return updated user record

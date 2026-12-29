@@ -1,0 +1,86 @@
+erDiagram
+    USER ||--|| PREFERENCE : owns
+    USER ||--o{ STUDY_PLAN : owns
+    USER ||--o{ TASK : owns
+    STUDY_PLAN ||--o{ TASK : groups
+    USER ||--o{ SUBJECT : owns
+    USER ||--o{ STUDY_LOG : owns
+    USER ||--o{ NOTE : owns
+    USER ||--o{ NOTIFICATION : owns
+
+    USER {
+        INTEGER id PK
+        VARCHAR email UK
+        VARCHAR password_hash
+        VARCHAR name
+        VARCHAR role
+        BOOLEAN is_approved
+        VARCHAR status
+        DATETIME created_at
+    }
+    PREFERENCE {
+        INTEGER id PK
+        INTEGER user_id FK
+        VARCHAR theme
+        VARCHAR timezone
+        FLOAT daily_goal_hours
+        FLOAT weekly_goal_hours
+        FLOAT monthly_goal_hours
+        BOOLEAN email_deadline_reminders
+        INTEGER reminder_lead_hours
+    }
+    STUDY_PLAN {
+        INTEGER id PK
+        INTEGER user_id FK
+        VARCHAR title
+        TEXT description
+        VARCHAR start_date
+        VARCHAR end_date
+        VARCHAR color
+        DATETIME created_at
+    }
+    TASK {
+        INTEGER id PK
+        INTEGER user_id FK
+        INTEGER plan_id FK
+        VARCHAR title
+        VARCHAR subject
+        VARCHAR priority
+        VARCHAR due_date
+        BOOLEAN completed
+        DATETIME email_reminder_24h_sent_at
+        DATETIME email_reminder_12h_sent_at
+        DATETIME in_app_reminder_24h_created_at
+    }
+    SUBJECT {
+        INTEGER id PK
+        INTEGER user_id FK
+        VARCHAR name
+        VARCHAR color
+        VARCHAR icon
+    }
+    STUDY_LOG {
+        INTEGER id PK
+        INTEGER user_id FK
+        VARCHAR subject
+        FLOAT hours
+        VARCHAR date
+    }
+    NOTE {
+        INTEGER id PK
+        INTEGER user_id FK
+        VARCHAR title
+        TEXT content
+        VARCHAR subject
+        DATETIME created_at
+        DATETIME updated_at
+    }
+    NOTIFICATION {
+        INTEGER id PK
+        INTEGER user_id FK
+        VARCHAR title
+        TEXT message
+        VARCHAR kind
+        BOOLEAN read
+        DATETIME created_at
+    }
